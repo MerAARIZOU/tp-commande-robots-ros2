@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="robot_3r_dyn">
+
+  <xacro:property name="L1" value="0.3"/>
+  <xacro:property name="L2" value="0.4"/>
+  <xacro:property name="L3" value="0.3"/>
+
+  <xacro:property name="m1" value="3.0"/>
+  <xacro:property name="m2" value="2.5"/>
+  <xacro:property name="m3" value="1.2"/>
+
+  <material name="grey"><color rgba="0.5 0.5 0.5 1"/></material>
+  <material name="blue"><color rgba="0.1 0.35 0.85 1"/></material>
+  <material name="orange"><color rgba="0.95 0.5 0.05 1"/></material>
+  <material name="green"><color rgba="0.1 0.75 0.35 1"/></material>
+
+  <link name="base_link">
+    <visual>
+      <geometry><cylinder length="0.1" radius="0.15"/></geometry>
+      <material name="grey"/>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    </visual>
+    <collision>
+      <geometry><cylinder length="0.1" radius="0.15"/></geometry>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="10.0"/>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <inertia ixx="0.1" ixy="0" ixz="0" iyy="0.1" iyz="0" izz="0.1"/>
+    </inertial>
+  </link>
+
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.1" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="100" velocity="3.0"/>
+    <dynamics damping="0.15" friction="0.05"/>
+  </joint>
+
+  <link name="link1">
+    <visual>
+      <geometry><box size="0.1 0.1 ${L1}"/></geometry>
+      <material name="blue"/>
+      <origin xyz="0 0 ${L1/2}" rpy="0 0 0"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.1 0.1 ${L1}"/></geometry>
+      <origin xyz="0 0 ${L1/2}" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="${m1}"/>
+      <origin xyz="0 0 ${L1/2}" rpy="0 0 0"/>
+      <inertia ixx="0.03" ixy="0" ixz="0" iyy="0.03" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0 0 ${L1}" rpy="-1.5707963 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.5" upper="2.5" effort="100" velocity="3.0"/>
+    <dynamics damping="0.15" friction="0.05"/>
+  </joint>
+
+  <link name="link2">
+    <visual>
+      <geometry><cylinder length="${L2}" radius="0.04"/></geometry>
+      <material name="orange"/>
+      <origin xyz="${L2/2} 0 0" rpy="0 1.5707963 0"/>
+    </visual>
+    <collision>
+      <geometry><cylinder length="${L2}" radius="0.04"/></geometry>
+      <origin xyz="${L2/2} 0 0" rpy="0 1.5707963 0"/>
+    </collision>
+    <inertial>
+      <mass value="${m2}"/>
+      <origin xyz="${L2/2} 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.005" ixy="0" ixz="0" iyy="0.04" iyz="0" izz="0.04"/>
+    </inertial>
+  </link>
+
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="${L2} 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.5" upper="2.5" effort="60" velocity="3.0"/>
+    <dynamics damping="0.1" friction="0.03"/>
+  </joint>
+
+  <link name="link3">
+    <visual>
+      <geometry><cylinder length="${L3}" radius="0.03"/></geometry>
+      <material name="green"/>
+      <origin xyz="${L3/2} 0 0" rpy="0 1.5707963 0"/>
+    </visual>
+    <collision>
+      <geometry><cylinder length="${L3}" radius="0.03"/></geometry>
+      <origin xyz="${L3/2} 0 0" rpy="0 1.5707963 0"/>
+    </collision>
+    <inertial>
+      <mass value="${m3}"/>
+      <origin xyz="${L3/2} 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.002" ixy="0" ixz="0" iyy="0.015" iyz="0" izz="0.015"/>
+    </inertial>
+  </link>
+
+  <joint name="ee_joint" type="fixed">
+    <parent link="link3"/>
+    <child link="ee_link"/>
+    <origin xyz="${L3} 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="ee_link"/>
+
+</robot>
