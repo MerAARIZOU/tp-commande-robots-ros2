@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="robot_3r">
+
+  <!-- Propriétés géométriques (Longueurs des segments) -->
+  <xacro:property name="L1" value="0.3"/>
+  <xacro:property name="L2" value="0.4"/>
+  <xacro:property name="L3" value="0.3"/>
+
+  <!-- Matériaux de visualisation -->
+  <material name="grey">
+    <color rgba="0.5 0.5 0.5 1"/>
+  </material>
+  <material name="blue">
+    <color rgba="0 0.3 0.8 1"/>
+  </material>
+  <material name="orange">
+    <color rgba="1 0.5 0 1"/>
+  </material>
+  <material name="green">
+    <color rgba="0 0.8 0.3 1"/>
+  </material>
+
+  <!-- 1. Base Link (Fixe au sol) -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <cylinder length="0.1" radius="0.15"/>
+      </geometry>
+      <material name="grey"/>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    </visual>
+  </link>
+
+  <!-- 2. Articulation 1 : Rotation autour de Z (Base) -->
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.1" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="100" velocity="1.0"/>
+  </joint>
+
+  <link name="link1">
+    <visual>
+      <geometry>
+        <box size="0.1 0.1 ${L1}"/>
+      </geometry>
+      <material name="blue"/>
+      <origin xyz="0 0 ${L1/2}" rpy="0 0 0"/>
+    </visual>
+  </link>
+
+  <!-- 3. Articulation 2 : Rotation dans le plan vertical (Épaule) -->
+  <!-- À q2 = 0, le segment L2 est horizontal le long de +X (et -pi exact remplace -3.14) -->
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0 0 ${L1}" rpy="-1.5707963 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="100" velocity="1.0"/>
+  </joint>
+
+  <link name="link2">
+    <visual>
+      <geometry>
+        <cylinder length="${L2}" radius="0.04"/>
+      </geometry>
+      <material name="orange"/>
+      <origin xyz="${L2/2} 0 0" rpy="0 1.5707963 0"/>
+    </visual>
+  </link>
+
+  <!-- 4. Articulation 3 : Rotation dans le même plan vertical (Coude) -->
+  <!-- À q3 = 0, le segment L3 prolonge L2 en ligne droite -->
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="${L2} 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="100" velocity="1.0"/>
+  </joint>
+
+  <link name="link3">
+    <visual>
+      <geometry>
+        <cylinder length="${L3}" radius="0.03"/>
+      </geometry>
+      <material name="green"/>
+      <origin xyz="${L3/2} 0 0" rpy="0 1.5707963 0"/>
+    </visual>
+  </link>
+
+  <!-- 5. Articulation Fixe : Position de l'Effecteur (EE) au bout du Link 3 -->
+  <joint name="ee_joint" type="fixed">
+    <parent link="link3"/>
+    <child link="ee_link"/>
+    <origin xyz="${L3} 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="ee_link">
+    <visual>
+      <geometry>
+        <sphere radius="0.02"/>
+      </geometry>
+      <material name="blue"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </visual>
+  </link>
+
+</robot>
